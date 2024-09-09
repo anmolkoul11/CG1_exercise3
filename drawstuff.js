@@ -299,6 +299,9 @@ function interpRect(imagedata,top,bottom,left,right,globals,tlAttribs,trAttribs,
     // modifies pass image data
     function shadePixel(imagedata,pixX,pixY,globals,attribs) {
         var difColor = new Color();
+        var ambColor = new Color();
+        var finColor = new Color();
+        var specColor = new Color();
         var worldLoc = new Vector(pixX,pixY,0); // assume rect at z=0
         var lVect = new Vector();
         
