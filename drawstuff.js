@@ -306,14 +306,32 @@ function interpRect(imagedata,top,bottom,left,right,globals,tlAttribs,trAttribs,
         lVect.copy(globals.lightPos);
         lVect = Vector.subtract(lVect,worldLoc);
         lVect = Vector.normalize(lVect);
-        var NdotL = Vector.dot(lVect,new Vector(0,0,1)); // rect in xy plane
-        
+        var NdotL = Vector.dot(lVect, new Vector(0, 0, 1)); // rect in xy plane
+        var r = Vector.subtract(
+          lVect,
+          Vector.scale(NdotL * 2, new Vector(0, 0, 1))
+        );
+        var v = new Vector(-r.x - 55, -r.y - 60, -r.z - 20);
+        var spec = Math.pow(Math.max(Vector.dot(r, v), 0), globals.n);
+    
         // calc diffuse color
-        difColor.r = attribs.diffuse.r * globals.lightCol.r/255 * NdotL;
-        difColor.g = attribs.diffuse.g * globals.lightCol.g/255 * NdotL;
-        difColor.b = attribs.diffuse.b * globals.lightCol.b/255 * NdotL;
-        
-        drawPixel(imagedata,pixX,pixY,difColor);
+        difColor.r = ((attribs.diffuse.r * globals.lightCol.r) / 255) * NdotL;
+        difColor.g = ((attribs.diffuse.g * globals.lightCol.g) / 255) * NdotL;
+        difColor.b = ((attribs.diffuse.b * globals.lightCol.b) / 255) * NdotL;
+    
+        ambColor.r = (attribs.ambient.r * globals.lightCol.r) / 255;
+        ambColor.g = (attribs.ambient.g * globals.lightCol.g) / 255;
+        ambColor.b = (attribs.ambient.b * globals.lightCol.b) / 255;
+    
+        specColor.r = ((attribs.specular.r * globals.lightCol.r) / 255) * spec;
+        specColor.g = ((attribs.specular.g * globals.lightCol.g) / 255) * spec;
+        specColor.b = ((attribs.specular.b * globals.lightCol.b) / 255) * spec;
+    
+        finColor.r = ambColor.r + difColor.r + specColor.r;
+        finColor.g = ambColor.g + difColor.g + specColor.g;
+        finColor.b = ambColor.b + difColor.b + specColor.b;
+    
+        drawPixel(imagedata, pixX, pixY, finColor);
     } // end shade pixel
     
     try {
@@ -391,12 +409,31 @@ function main() {
     var imagedata = context.createImageData(w,h);
  
     // Define a rectangle in 2D with colors and coords at corners
-    var globals = { lightPos: new Vector(100,100,50),  // light over left upper rect
-                    lightCol: new Color(255,255,255)}; // light is white
-    var tlAttribs = { diffuse: new Color(0,0,255)};    // all four rect verts blue
-    var trAttribs = { diffuse: new Color(0,0,255)};
-    var brAttribs = { diffuse: new Color(0,0,255)};
-    var blAttribs = { diffuse: new Color(0,0,255)};
+    var globals = {
+        lightPos: new Vector(150, 110, 50), // light over left upper rect
+        lightCol: new Color(255, 255, 255),
+        n: 2,
+    }; // light is white
+    var tlAttribs = {
+        diffuse: new Color(0, 0, 200),
+        ambient: new Color(0, 110, 0),
+        specular: new Color(2.1, 1, 1),
+    }; // all four rect verts blue
+    var trAttribs = {
+        diffuse: new Color(0, 0, 200),
+        ambient: new Color(0, 120, 0),
+        specular: new Color(0, 0, 0),
+    };
+    var brAttribs = {
+        diffuse: new Color(0, 0, 200),
+        ambient: new Color(0, 110, 50),
+        specular: new Color(0, 0, 0),
+    };
+    var blAttribs = {
+        diffuse: new Color(0, 0, 200),
+        ambient: new Color(0, 110, 0),
+        specular: new Color(0, 0, 0),
+    };
     interpRect(imagedata,50,150,50,200,globals,tlAttribs,trAttribs,brAttribs,blAttribs);
     context.putImageData(imagedata,0,0); // display the image in the context
 } // end main
