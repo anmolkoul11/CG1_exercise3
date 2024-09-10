@@ -312,7 +312,7 @@ function interpRect(imagedata,top,bottom,left,right,globals,tlAttribs,trAttribs,
         var NdotL = Vector.dot(lVect, new Vector(0, 0, 1)); // rect in xy plane
         var r = Vector.subtract(Vector.scale(NdotL * 2, new Vector(0, 0, 1)),lVect);
         var v = Vector.normalize(Vector.subtract(worldLoc, globals.viewPos)); // view vector
-        var spec = Math.pow(Math.max(Vector.dot(r, v), 0), globals.n);
+        var spec = Math.pow(Vector.dot(r, v), globals.n);
     
         // calc diffuse color
         difColor.r = ((attribs.diffuse.r * globals.lightCol.r) / 255) * NdotL;
@@ -323,9 +323,9 @@ function interpRect(imagedata,top,bottom,left,right,globals,tlAttribs,trAttribs,
         ambColor.g = (attribs.ambient.g * globals.lightCol.g) / 255;
         ambColor.b = (attribs.ambient.b * globals.lightCol.b) / 255;
     
-        specColor.r = ((attribs.specular.r * globals.lightCol.r) * spec / 255);
-        specColor.g = ((attribs.specular.g * globals.lightCol.g) * spec / 255);
-        specColor.b = ((attribs.specular.b * globals.lightCol.b) * spec / 255);
+        specColor.r = ((attribs.specular.r * globals.lightCol.r * Math.max(spec, 0)) / 255);
+        specColor.g = ((attribs.specular.g * globals.lightCol.g * Math.max(spec, 0)) / 255);
+        specColor.b = ((attribs.specular.b * globals.lightCol.b * Math.max(spec, 0)) / 255);
     
         finColor.r = ambColor.r + difColor.r + specColor.r;
         finColor.g = ambColor.g + difColor.g + specColor.g;
