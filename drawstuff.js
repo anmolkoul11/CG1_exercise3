@@ -310,11 +310,8 @@ function interpRect(imagedata,top,bottom,left,right,globals,tlAttribs,trAttribs,
         lVect = Vector.subtract(lVect,worldLoc);
         lVect = Vector.normalize(lVect);
         var NdotL = Vector.dot(lVect, new Vector(0, 0, 1)); // rect in xy plane
-        var r = Vector.subtract(
-          lVect,
-          Vector.scale(NdotL * 2, new Vector(0, 0, 1))
-        );
-        var v = new Vector(-r.x - 55, -r.y - 60, -r.z - 20);
+        var r = Vector.subtract(Vector.scale(NdotL * 2, new Vector(0, 0, 1)),lVect);
+        var v = Vector.normalize(Vector.subtract(worldLoc, globals.viewPos)); // view vector
         var spec = Math.pow(Math.max(Vector.dot(r, v), 0), globals.n);
     
         // calc diffuse color
@@ -326,9 +323,9 @@ function interpRect(imagedata,top,bottom,left,right,globals,tlAttribs,trAttribs,
         ambColor.g = (attribs.ambient.g * globals.lightCol.g) / 255;
         ambColor.b = (attribs.ambient.b * globals.lightCol.b) / 255;
     
-        specColor.r = ((attribs.specular.r * globals.lightCol.r) / 255) * spec;
-        specColor.g = ((attribs.specular.g * globals.lightCol.g) / 255) * spec;
-        specColor.b = ((attribs.specular.b * globals.lightCol.b) / 255) * spec;
+        specColor.r = ((attribs.specular.r * globals.lightCol.r) * spec / 255);
+        specColor.g = ((attribs.specular.g * globals.lightCol.g) * spec / 255);
+        specColor.b = ((attribs.specular.b * globals.lightCol.b) * spec / 255);
     
         finColor.r = ambColor.r + difColor.r + specColor.r;
         finColor.g = ambColor.g + difColor.g + specColor.g;
@@ -415,27 +412,28 @@ function main() {
     var globals = {
         lightPos: new Vector(150, 110, 50), // light over left upper rect
         lightCol: new Color(255, 255, 255),
-        n: 2,
+        viewPos: new Vector(130, 120, 70),
+        n: 22,
     }; // light is white
     var tlAttribs = {
-        diffuse: new Color(0, 0, 200),
-        ambient: new Color(0, 110, 0),
-        specular: new Color(2.1, 1, 1),
+        diffuse: new Color(0, 0, 255),
+        ambient: new Color(0, 100, 0),
+        specular: new Color(255, 200, 200),
     }; // all four rect verts blue
     var trAttribs = {
-        diffuse: new Color(0, 0, 200),
-        ambient: new Color(0, 120, 0),
-        specular: new Color(0, 0, 0),
+        diffuse: new Color(0, 0, 255),
+        ambient: new Color(0, 50, 0),
+        specular: new Color(255, 200, 200),
     };
     var brAttribs = {
-        diffuse: new Color(0, 0, 200),
-        ambient: new Color(0, 110, 50),
-        specular: new Color(0, 0, 0),
+        diffuse: new Color(0, 0, 255),
+        ambient: new Color(0, 50, 50),
+        specular: new Color(255, 200, 200),
     };
     var blAttribs = {
-        diffuse: new Color(0, 0, 200),
-        ambient: new Color(0, 110, 0),
-        specular: new Color(0, 0, 0),
+        diffuse: new Color(0, 0, 255),
+        ambient: new Color(0, 50, 0),
+        specular: new Color(255, 200, 200),
     };
     interpRect(imagedata,50,150,50,200,globals,tlAttribs,trAttribs,brAttribs,blAttribs);
     context.putImageData(imagedata,0,0); // display the image in the context
