@@ -422,17 +422,17 @@ function main() {
     }; // all four rect verts blue
     var trAttribs = {
         diffuse: new Color(0, 0, 255),
-        ambient: new Color(0, 50, 0),
+        ambient: new Color(0, 70, 0),
         specular: new Color(255, 200, 200),
     };
     var brAttribs = {
         diffuse: new Color(0, 0, 255),
-        ambient: new Color(0, 50, 50),
+        ambient: new Color(0, 70, 50),
         specular: new Color(255, 200, 200),
     };
     var blAttribs = {
         diffuse: new Color(0, 0, 255),
-        ambient: new Color(0, 50, 0),
+        ambient: new Color(0, 100, 0),
         specular: new Color(255, 200, 200),
     };
     interpRect(imagedata,50,150,50,200,globals,tlAttribs,trAttribs,brAttribs,blAttribs);
